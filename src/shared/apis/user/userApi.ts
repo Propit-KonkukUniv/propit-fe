@@ -1,4 +1,5 @@
 import api from '../axios';
+import { clearTokens, saveTokens } from '../tokenStorage';
 
 export interface UserLoginRequest {
   email: string;
@@ -19,15 +20,10 @@ export async function userLoginApi(body: UserLoginRequest) {
   const res = await api.post('/users/login', body);
   const responseData = res.data;
 
-  localStorage.removeItem('accessToken');
-  localStorage.removeItem('refreshToken');
+  clearTokens();
 
   if (responseData.success && responseData.data?.accessToken) {
-    localStorage.setItem('accessToken', responseData.data.accessToken);
-
-    if (responseData.data.refreshToken) {
-      localStorage.setItem('refreshToken', responseData.data.refreshToken);
-    }
+    saveTokens(responseData.data);
   }
 
   return responseData;
@@ -43,8 +39,7 @@ export async function userLogoutApi() {
     await api.post('/users/logout', null, { timeout: 5000 });
   } finally {
     // 서버 요청이 실패해도 이 브라우저에서는 로그아웃되어야 한다
-    localStorage.removeItem('accessToken');
-    localStorage.removeItem('refreshToken');
+    clearTokens();
   }
 }
 
