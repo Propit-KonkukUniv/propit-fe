@@ -6,6 +6,7 @@ import Signup from '../../pages/signup/Signup';
 import Daily from '../../pages/daily/Daily';
 import Statistics from '../../pages/statistics/Statistics';
 import Write from '../../pages/write/Write';
+import History from '../../pages/history/History';
 
 const router = createBrowserRouter([
   {
@@ -39,6 +40,10 @@ const router = createBrowserRouter([
   {
     path: '/write',
     element: <Write />,
+  },
+  {
+    path: '/history',
+    element: <History />,
   },
 ]);
 
