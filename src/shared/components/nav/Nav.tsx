@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { userLogoutApi } from '../../apis/user/userApi';
 import ConfirmModal from '../modal/ConfirmModal';
 
 interface NavProps {
@@ -31,11 +32,15 @@ const Nav = ({ isOpen, onClose }: NavProps) => {
   };
 
   // 로그아웃 실행 함수
-  const handleLogoutConfirm = () => {
-    console.log('로그아웃 완료'); // 임시 API 호출부
+  const handleLogoutConfirm = async () => {
     setIsLogoutModalOpen(false); // 모달 닫기
+    try {
+      await userLogoutApi();
+    } catch {
+      console.error('서버 로그아웃 요청에 실패했습니다.');
+    }
     onClose(); // Nav 닫기
-    navigate('/'); // 로그아웃 후 로그인 페이지로 튕겨내기
+    navigate('/login', { replace: true }); // 로그아웃 후 로그인 페이지로 튕겨내기
   };
 
   return (

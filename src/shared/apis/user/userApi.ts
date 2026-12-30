@@ -39,8 +39,13 @@ export async function userSignupApi(body: UserSignupRequest) {
 }
 
 export async function userLogoutApi() {
-  const res = await api.post('/users/me');
-  return res.data;
+  try {
+    await api.post('/users/logout', null, { timeout: 5000 });
+  } finally {
+    // 서버 요청이 실패해도 이 브라우저에서는 로그아웃되어야 한다
+    localStorage.removeItem('accessToken');
+    localStorage.removeItem('refreshToken');
+  }
 }
 
 export async function userMeApi() {
