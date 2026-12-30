@@ -57,7 +57,10 @@ const TotalResult = ({ summary }: TotalResultProps) => {
       icon: smile,
       label: '가장 많았던 감정',
       sub: '가장 많았던 감정',
-      val: `${summary.emotionSummary.emotion} (${summary.emotionSummary.count}회)`,
+      val:
+        summary.emotionSummary.count > 0
+          ? `${summary.emotionSummary.emotion} (${summary.emotionSummary.count}회)`
+          : '감정 태그 없음',
       date: '',
       color: 'text-black',
     },

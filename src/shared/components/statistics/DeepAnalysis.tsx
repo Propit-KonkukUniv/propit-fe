@@ -4,28 +4,30 @@ import smile from '@assets/statistics/smile.svg';
 import type { AiAnalysis } from '../../apis/report/reportApi';
 
 interface DeepAnalysisProps {
-  aiAnalysis: AiAnalysis;
+  aiAnalysis: AiAnalysis | null; // AI 분석이 실패하면 null
 }
 
 const DeepAnalysis = ({ aiAnalysis }: DeepAnalysisProps) => {
-  const analysisItems = [
-    {
-      icon: smile,
-      title: `${aiAnalysis.positive.emotion} 감정 패턴`,
-      description: aiAnalysis.positive.description,
-      insight: aiAnalysis.positive.insight,
-      tone: 'bg-[#EEF2FF] text-[#4F46E5]',
-      marker: '힌트',
-    },
-    {
-      icon: sad,
-      title: `${aiAnalysis.negative.emotion} 감정 패턴`,
-      description: aiAnalysis.negative.description,
-      insight: aiAnalysis.negative.insight,
-      tone: 'bg-[#FFFBEB] text-[#D97706]',
-      marker: '주의',
-    },
-  ];
+  const analysisItems = aiAnalysis
+    ? [
+        {
+          icon: smile,
+          title: `${aiAnalysis.positive.emotion} 감정 패턴`,
+          description: aiAnalysis.positive.description,
+          insight: aiAnalysis.positive.insight,
+          tone: 'bg-[#EEF2FF] text-[#4F46E5]',
+          marker: '힌트',
+        },
+        {
+          icon: sad,
+          title: `${aiAnalysis.negative.emotion} 감정 패턴`,
+          description: aiAnalysis.negative.description,
+          insight: aiAnalysis.negative.insight,
+          tone: 'bg-[#FFFBEB] text-[#D97706]',
+          marker: '주의',
+        },
+      ]
+    : [];
 
   return (
     <div className="flex flex-col gap-6 p-5">
@@ -33,6 +35,12 @@ const DeepAnalysis = ({ aiAnalysis }: DeepAnalysisProps) => {
         <img src={ai} alt="ai" />
         <span className="text-[16px] font-bold">AI 심층 분석</span>
       </div>
+
+      {!aiAnalysis && (
+        <p className="text-[13px] text-gray-500">
+          AI 분석을 만들지 못했어요. 잠시 후 다시 들어와 주세요.
+        </p>
+      )}
 
       {analysisItems.map((item, index) => (
         <div
