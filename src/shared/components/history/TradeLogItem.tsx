@@ -1,13 +1,18 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
+  deleteTradeLog,
   getTradeLogDetail,
   type TradeLogDetail,
   type TradeLogListItem,
 } from '@shared/apis/tradelog/tradelogApi';
+import { getApiErrorMessage } from '@shared/utils/getApiErrorMessage';
+import ConfirmModal from '@components/modal/ConfirmModal';
 import arrowRightIcon from '@assets/home/arrow-right.svg';
 
 interface TradeLogItemProps {
   tradeLog: TradeLogListItem;
+  onDeleted: (tradeLogId: number) => void;
 }
 
 const formatSigned = (value: number, unit: string, fractionDigits = 0): string => {
@@ -21,10 +26,13 @@ const getProfitColor = (profit: number): string => {
   return 'text-gray-800';
 };
 
-const TradeLogItem = ({ tradeLog }: TradeLogItemProps) => {
+const TradeLogItem = ({ tradeLog, onDeleted }: TradeLogItemProps) => {
+  const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [detail, setDetail] = useState<TradeLogDetail | null>(null);
   const [isError, setIsError] = useState(false);
+  const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const fetchDetail = async () => {
     setIsError(false);
@@ -42,6 +50,18 @@ const TradeLogItem = ({ tradeLog }: TradeLogItemProps) => {
       void fetchDetail();
     }
     setIsOpen(!isOpen);
+  };
+
+  const handleDelete = async () => {
+    setIsDeleteModalOpen(false);
+    setIsDeleting(true);
+    try {
+      await deleteTradeLog(tradeLog.tradeLogId);
+      onDeleted(tradeLog.tradeLogId);
+    } catch (error) {
+      alert(getApiErrorMessage(error, '매매 기록을 삭제하지 못했어요.'));
+      setIsDeleting(false);
+    }
   };
 
   const rows = detail
@@ -120,10 +140,37 @@ const TradeLogItem = ({ tradeLog }: TradeLogItemProps) => {
                   ))}
                 </div>
               )}
+
+              <div className="flex justify-end gap-2 pt-1">
+                <button
+                  type="button"
+                  className="rounded-lg bg-gray-100 px-4 py-2 text-[12px] font-semibold text-gray-700"
+                  disabled={isDeleting}
+                  onClick={() => navigate(`/history/${tradeLog.tradeLogId}/edit`)}
+                >
+                  수정
+                </button>
+                <button
+                  type="button"
+                  className="rounded-lg bg-red-50 px-4 py-2 text-[12px] font-semibold text-red-600 disabled:opacity-60"
+                  disabled={isDeleting}
+                  onClick={() => setIsDeleteModalOpen(true)}
+                >
+                  {isDeleting ? '삭제 중...' : '삭제'}
+                </button>
+              </div>
             </div>
           )}
         </div>
       )}
+
+      <ConfirmModal
+        isOpen={isDeleteModalOpen}
+        title="매매 기록 삭제"
+        message={`${tradeLog.stockName} 기록을 삭제할까요?\n삭제하면 되돌릴 수 없어요.`}
+        onConfirm={() => void handleDelete()}
+        onCancel={() => setIsDeleteModalOpen(false)}
+      />
     </div>
   );
 };
