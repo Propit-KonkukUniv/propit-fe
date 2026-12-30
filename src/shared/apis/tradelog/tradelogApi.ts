@@ -4,7 +4,7 @@ import api from '../axios';
 // 1. 타입(Type) 및 인터페이스(Interface) 정의
 // ==========================================
 
-// 생성 및 수정 요청에 쓰이는 Body 데이터 타입 (상세 조회의 data와 동일)
+// 생성 및 수정 요청에 쓰이는 Body 데이터 타입
 export interface TradeLogRequest {
   sellDate: string; // 판매일
   stockName: string; // 종목명
@@ -15,6 +15,23 @@ export interface TradeLogRequest {
   holdingDays: number; // 보유 기간
   reason: string; // 판매 이유
   emotionTags: string[]; // 감정 태그 (예: ['기쁨', '슬픔'])
+}
+
+// 상세 조회 응답의 data 타입
+export interface TradeLogDetail {
+  tradeLogId: number;
+  sellDate: string;
+  stockName: string;
+  sector: string | null; // 업종명 (요청에서는 sectorName)
+  buyPrice: number;
+  sellPrice: number;
+  quantity: number;
+  holdingDays: number;
+  profitAmount: number; // 손익
+  profitRate: number; // 수익률
+  reason: string | null;
+  emotionTags: string[];
+  createdAt: string;
 }
 
 // 전체 조회 시 배열 안에 들어가는 개별 아이템 타입
@@ -38,7 +55,7 @@ export interface GetTradeLogsResponse extends BaseResponse {
 
 // 상세 조회 API 응답 타입
 export interface GetTradeLogDetailResponse extends BaseResponse {
-  data: TradeLogRequest;
+  data: TradeLogDetail;
 }
 
 // 3. OCR API 관련 타입 및 함수 (추가)

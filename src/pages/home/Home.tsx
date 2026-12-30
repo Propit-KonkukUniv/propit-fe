@@ -126,7 +126,7 @@ const Home = () => {
         <Box className="cursor-pointer">
           <button
             className="flex w-full items-center justify-between p-5 text-left"
-            onClick={() => navigate('/daily')}
+            onClick={() => navigate('/history')}
           >
             <LinkCard label="이전 매매 보러가기" leftIcon={HISTORY_LEFT_ICON} />
           </button>
