@@ -7,6 +7,7 @@ import Daily from '../../pages/daily/Daily';
 import Statistics from '../../pages/statistics/Statistics';
 import Write from '../../pages/write/Write';
 import History from '../../pages/history/History';
+import Edit from '../../pages/edit/Edit';
 import { RequireLogin, RequireLogout } from './AuthRoutes';
 
 const router = createBrowserRouter([
@@ -53,6 +54,10 @@ const router = createBrowserRouter([
       {
         path: '/history',
         element: <History />,
+      },
+      {
+        path: '/history/:tradeLogId/edit',
+        element: <Edit />,
       },
     ],
   },

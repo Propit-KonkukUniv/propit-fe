@@ -22,6 +22,10 @@ const History = () => {
     void fetchTradeLogs();
   }, []);
 
+  const handleDeleted = (tradeLogId: number) => {
+    setTradeLogs((prev) => prev?.filter((item) => item.tradeLogId !== tradeLogId) ?? null);
+  };
+
   const getStatusMessage = (): string | null => {
     if (isError) return '매매 기록을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
     if (!tradeLogs) return '매매 기록을 불러오는 중이에요.';
@@ -46,7 +50,7 @@ const History = () => {
 
         {tradeLogs?.map((tradeLog) => (
           <Box key={tradeLog.tradeLogId}>
-            <TradeLogItem tradeLog={tradeLog} />
+            <TradeLogItem tradeLog={tradeLog} onDeleted={handleDeleted} />
           </Box>
         ))}
       </div>

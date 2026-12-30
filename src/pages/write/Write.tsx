@@ -11,6 +11,13 @@ import {
   analyzeOcr, //  OCR API 함수 Import 추가
   type TradeLogRequest,
 } from '../../shared/apis/tradelog/tradelogApi';
+import {
+  formatApiDate,
+  getDateError,
+  getHoldingDays,
+  getTradeLogFormError,
+  parseEmotionTags,
+} from '../../shared/utils/tradeLogForm';
 import Box from '../../shared/components/box/Box';
 import Header from '../../shared/components/header/Header';
 import ConfirmModal from '../../shared/components/modal/ConfirmModal';
@@ -36,42 +43,6 @@ const wait = (milliseconds: number): Promise<void> =>
   new Promise((resolve) => {
     window.setTimeout(resolve, milliseconds);
   });
-
-const getTodayApiDate = (): string => {
-  const today = new Date();
-  const year = today.getFullYear();
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const day = String(today.getDate()).padStart(2, '0');
-
-  return `${year}-${month}-${day}`;
-};
-
-const parseEmotionTags = (value: string): string[] => {
-  return value
-    .split(/\s+/)
-    .map((tag) => tag.replace(/^#+/, '').trim())
-    .filter((tag) => tag.length > 0);
-};
-
-const getHoldingDays = (buyDate: string, sellDate: string): number => {
-  if (!buyDate || !sellDate) {
-    return 0;
-  }
-
-  const startDate = new Date(buyDate);
-  const endDate = new Date(sellDate);
-  const diffTime = endDate.getTime() - startDate.getTime();
-
-  return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
-};
-
-const getDateError = (buyDate: string, sellDate: string): string => {
-  if (!buyDate || !sellDate) {
-    return '';
-  }
-
-  return getHoldingDays(buyDate, sellDate) < 0 ? '매수일은 매도일보다 늦을 수 없습니다.' : '';
-};
 
 const fetchDailyReportBeforeNavigate = async (date: string): Promise<DailyReportData | null> => {
   const requestBody: DailyReportRequest = { date };
@@ -177,52 +148,10 @@ const Write = () => {
     }
   };
 
-  const validateTradeLogRequest = (): boolean => {
-    if (!tradeLogRequest.sellDate) {
-      alert('매도일을 입력해 주세요.');
-      return false;
-    }
-
-    if (!tradeLogRequest.stockName.trim()) {
-      alert('종목명을 입력해 주세요.');
-      return false;
-    }
-
-    if (!tradeLogRequest.sectorName.trim()) {
-      alert('업종명을 입력해 주세요.');
-      return false;
-    }
-
-    if (tradeLogRequest.buyPrice <= 0 || tradeLogRequest.sellPrice <= 0) {
-      alert('매수가와 매도가는 0보다 크게 입력해 주세요.');
-      return false;
-    }
-
-    if (tradeLogRequest.quantity <= 0) {
-      alert('수량을 입력해 주세요.');
-      return false;
-    }
-
-    if (!buyDate) {
-      alert('매수일을 입력해 주세요.');
-      return false;
-    }
-
-    if (dateError) {
-      alert(dateError);
-      return false;
-    }
-
-    if (!tradeLogRequest.reason.trim()) {
-      alert('매매 이유를 입력해 주세요.');
-      return false;
-    }
-
-    return true;
-  };
-
   const handleSaveClick = () => {
-    if (!validateTradeLogRequest()) {
+    const formError = getTradeLogFormError(tradeLogRequest, buyDate);
+    if (formError) {
+      alert(formError);
       return;
     }
 
@@ -248,7 +177,9 @@ const Write = () => {
         return;
       }
 
-      const prefetchedDailyReportData = await fetchDailyReportBeforeNavigate(getTodayApiDate());
+      const prefetchedDailyReportData = await fetchDailyReportBeforeNavigate(
+        formatApiDate(new Date())
+      );
       const elapsedTime = Date.now() - submitStartedAt;
       const remainingDelay = Math.max(0, MIN_REPORT_LOADING_MS - elapsedTime);
 

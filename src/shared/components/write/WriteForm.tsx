@@ -84,21 +84,25 @@ const WriteForm = ({
       <div className="flex flex-col gap-2">
         <div className="flex items-center justify-between border-b border-gray-100 pb-4">
           <span className="text-[14px] font-bold text-gray-800">매매 정보 입력</span>
-          <button
-            type="button"
-            onClick={() => fileInputRef.current?.click()}
-            disabled={isUploading}
-            className="flex items-center gap-1.5 rounded-lg bg-[#EEF2FF] px-3 py-2 text-[12px] font-bold text-[#646BFA] shadow-sm transition hover:bg-[#E0E7FF] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            <span>📸 스크린샷 자동 채우기</span>
-          </button>
-          <input
-            type="file"
-            ref={fileInputRef}
-            accept="image/jpeg, image/png, image/jpg"
-            className="hidden"
-            onChange={handleFileChange}
-          />
+          {onImageUpload && (
+            <>
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                disabled={isUploading}
+                className="flex items-center gap-1.5 rounded-lg bg-[#EEF2FF] px-3 py-2 text-[12px] font-bold text-[#646BFA] shadow-sm transition hover:bg-[#E0E7FF] active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                <span>📸 스크린샷 자동 채우기</span>
+              </button>
+              <input
+                type="file"
+                ref={fileInputRef}
+                accept="image/jpeg, image/png, image/jpg"
+                className="hidden"
+                onChange={handleFileChange}
+              />
+            </>
+          )}
         </div>
 
         {/* === 이하 기존 코드와 100% 동일! === */}
