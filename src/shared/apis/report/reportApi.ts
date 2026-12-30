@@ -103,7 +103,7 @@ export interface Strategy {
 export interface OverviewReportData {
   summary: OverviewSummary;
   profitRateTrendSeries: ProfitRateTrend[];
-  aiAnalysis: AiAnalysis;
+  aiAnalysis: AiAnalysis | null; // AI 분석이 실패하면 null
   sectorPerformance: SectorPerformance[];
   strategies: Strategy[];
 }

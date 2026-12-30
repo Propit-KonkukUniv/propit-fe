@@ -12,6 +12,11 @@ const InvestmentStrategy = ({ strategies }: InvestmentStrategyProps) => {
         <img src={strategy} alt="strategy" />
         <span className="text-[16px] font-bold">맞춤 투자 전략</span>
       </div>
+      {strategies.length === 0 && (
+        <p className="text-[13px] text-gray-500">
+          투자 전략을 만들지 못했어요. 잠시 후 다시 들어와 주세요.
+        </p>
+      )}
       <div className="flex flex-col gap-6">
         {strategies.map((item, index) => (
           <div key={`${item.title}-${index}`} className="flex gap-3">
