@@ -4,7 +4,12 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { FormEvent } from 'react';
 
+import { getApiErrorMessage } from '@shared/utils/getApiErrorMessage';
 import logo from '@assets/logoWhite.png';
+
+// 서버의 비밀번호 규칙과 같다
+const PASSWORD_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)[!-~]{8,64}$/;
+const NICKNAME_MAX_LENGTH = 20;
 
 export default function Signup() {
   const navigate = useNavigate();
@@ -12,18 +17,34 @@ export default function Signup() {
   const [email, setEmail] = useState('');
   const [nickname, setNickname] = useState('');
   const [password, setPassword] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const handleSignup = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    if (!nickname.trim()) {
+      setErrorMessage('닉네임을 입력해 주세요.');
+      return;
+    }
+
+    if (!PASSWORD_PATTERN.test(password)) {
+      setErrorMessage('비밀번호는 영문과 숫자를 포함해 8~64자로 입력해 주세요.');
+      return;
+    }
+
+    setErrorMessage('');
+    setIsSubmitting(true);
 
     try {
-      const data = await userSignupApi({ email, nickname, password });
-      console.log('회원가입 성공:', data);
+      await userSignupApi({ email, nickname: nickname.trim(), password });
       alert('회원가입 완료!');
       navigate('/login');
     } catch (err) {
-      console.error('회원가입 실패:', err);
-      alert('서버가 켜져있는지/입력값 확인');
+      setErrorMessage(getApiErrorMessage(err, '가입하지 못했어요. 잠시 후 다시 시도해 주세요.'));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -71,24 +92,36 @@ export default function Signup() {
                     placeholder="닉네임"
                     className="mx-auto block w-full max-w-[320px] rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/70 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-white/60"
                     value={nickname}
+                    maxLength={NICKNAME_MAX_LENGTH}
                     onChange={(e) => setNickname(e.target.value)}
                     required
                   />
 
                   <input
                     type="password"
-                    placeholder="비밀번호"
+                    placeholder="비밀번호 (영문+숫자 8자 이상)"
+                    autoComplete="new-password"
                     className="mx-auto block w-full max-w-[320px] rounded-lg border border-white/20 bg-white/10 px-4 py-3 text-white placeholder-white/70 backdrop-blur-md focus:outline-none focus:ring-2 focus:ring-white/60"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                   />
 
+                  {errorMessage && (
+                    <p
+                      role="alert"
+                      className="mx-auto max-w-[320px] rounded-lg bg-black/20 px-4 py-3 text-center text-sm"
+                    >
+                      {errorMessage}
+                    </p>
+                  )}
+
                   <button
                     type="submit"
-                    className="mx-auto block w-full max-w-[320px] rounded-2xl border border-white/30 bg-white/10 py-3 text-lg font-bold backdrop-blur-md transition hover:bg-white/20"
+                    disabled={isSubmitting}
+                    className="mx-auto block w-full max-w-[320px] rounded-2xl border border-white/30 bg-white/10 py-3 text-lg font-bold backdrop-blur-md transition hover:bg-white/20 disabled:opacity-60"
                   >
-                    회원가입
+                    {isSubmitting ? '가입 중...' : '회원가입'}
                   </button>
                 </form>
 

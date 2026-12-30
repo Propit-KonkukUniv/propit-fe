@@ -1,11 +1,11 @@
 import { userLoginApi } from '@shared/apis/user/userApi';
-import axios from 'axios';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Lottie from 'lottie-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import type { FormEvent } from 'react';
 
+import { getApiErrorMessage } from '@shared/utils/getApiErrorMessage';
 import logo from '@assets/logoWhite.png';
 import confettiAnim from '@assets/confetti.json';
 
@@ -14,6 +14,12 @@ export default function Login() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  const [searchParams] = useSearchParams();
+  const [errorMessage, setErrorMessage] = useState(
+    searchParams.has('expired') ? '로그인이 만료됐어요. 다시 로그인해 주세요.' : ''
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [showLottie, setShowLottie] = useState(true);
   const [showUI, setShowUI] = useState(false);
@@ -29,21 +35,18 @@ export default function Login() {
 
   const handleLogin = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
+    setErrorMessage('');
+    setIsSubmitting(true);
 
     try {
       await userLoginApi({ email, password });
-
-      // TODO: accessToken 저장/전역 상태 연동 필요 시 여기서 처리
-      navigate('/home');
+      navigate('/home', { replace: true });
     } catch (err) {
-      if (axios.isAxiosError(err)) {
-        const message =
-          (err.response?.data as { message?: string } | undefined)?.message ??
-          `로그인 실패 (${err.response?.status ?? 'network'})`;
-        alert(message);
-        return;
-      }
-      alert('로그인 실패');
+      setErrorMessage(getApiErrorMessage(err, '로그인하지 못했어요. 잠시 후 다시 시도해 주세요.'));
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -116,8 +119,21 @@ export default function Login() {
                       required
                     />
 
-                    <button className="mx-auto block w-full max-w-[320px] rounded-2xl border border-white/30 bg-white/10 py-3 text-lg font-bold backdrop-blur-md transition hover:bg-white/20">
-                      로그인
+                    {errorMessage && (
+                      <p
+                        role="alert"
+                        className="mx-auto max-w-[320px] rounded-lg bg-black/20 px-4 py-3 text-center text-sm"
+                      >
+                        {errorMessage}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={isSubmitting}
+                      className="mx-auto block w-full max-w-[320px] rounded-2xl border border-white/30 bg-white/10 py-3 text-lg font-bold backdrop-blur-md transition hover:bg-white/20 disabled:opacity-60"
+                    >
+                      {isSubmitting ? '로그인 중...' : '로그인'}
                     </button>
                   </form>
 

@@ -1,4 +1,23 @@
-import axios from 'axios';
+import axios, { type InternalAxiosRequestConfig } from 'axios';
+import { LoginExpiredError, refreshAccessToken } from './refreshAccessToken';
+import { clearTokens, getAccessToken } from './tokenStorage';
+
+type RetriableRequestConfig = InternalAxiosRequestConfig & {
+  sentAccessToken?: string | null;
+  isRetried?: boolean;
+};
+
+const PUBLIC_URLS = ['/users/login', '/users/signup'];
+
+const isPublicRequest = (url = ''): boolean =>
+  PUBLIC_URLS.some((publicUrl) => url.includes(publicUrl));
+
+const moveToLogin = (): void => {
+  clearTokens();
+  if (window.location.pathname !== '/login') {
+    window.location.replace('/login?expired=1');
+  }
+};
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
@@ -8,55 +27,52 @@ const api = axios.create({
   withCredentials: false,
 });
 
-api.interceptors.request.use((config) => {
-  const requestUrl = config.url ?? '';
-  const isPublicAuthRequest =
-    requestUrl.includes('/users/login') || requestUrl.includes('/users/signup');
-
-  if (isPublicAuthRequest) {
-    if (config.headers && 'Authorization' in config.headers) {
-      delete config.headers.Authorization;
-    }
+api.interceptors.request.use((config: RetriableRequestConfig) => {
+  if (isPublicRequest(config.url)) {
+    config.headers.delete('Authorization');
     return config;
   }
 
-  let token = localStorage.getItem('accessToken');
+  const accessToken = getAccessToken();
+  config.sentAccessToken = accessToken;
 
-  if (token) {
-    // 토큰 양끝에 있는 쌍따옴표나 홑따옴표를 제거합니다.
-    token = token.replace(/^["']|["']$/g, '');
-    config.headers.Authorization = `Bearer ${token}`;
+  if (accessToken) {
+    config.headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
   return config;
 });
 
 api.interceptors.response.use(
-  (response) => {
-    // 정상 응답은 그대로 반환
-    return response;
-  },
-  (error) => {
-    // 에러 발생 시 공통 처리 로직
-    if (error.response) {
-      const { status } = error.response;
-
-      if (status === 401) {
-        console.error('인증 토큰이 만료되었거나 유효하지 않습니다.');
-        // TODO: 필요시 로컬 스토리지 삭제 및 로그인 페이지로 리다이렉트
-        // localStorage.removeItem('accessToken');
-        // window.location.href = '/login';
-      } else if (status === 403) {
-        console.error('접근 권한이 없습니다.');
-      } else if (status >= 500) {
-        console.error('서버에 문제가 발생했습니다. 잠시 후 다시 시도해주세요.');
-      }
-    } else {
-      console.error('네트워크 연결 에러가 발생했습니다.', error.message);
+  (response) => response,
+  async (error: unknown) => {
+    if (!axios.isAxiosError(error) || error.response?.status !== 401) {
+      return Promise.reject(error);
     }
 
-    // 컴포넌트 단에서도 에러를 캐치할 수 있도록 Promise.reject로 넘김
-    return Promise.reject(error);
+    const config = error.config as RetriableRequestConfig | undefined;
+    if (!config || isPublicRequest(config.url)) {
+      return Promise.reject(error);
+    }
+
+    // 새 토큰으로 다시 보냈는데도 401이면 더 시도하지 않는다
+    if (config.isRetried) {
+      moveToLogin();
+      return Promise.reject(error);
+    }
+
+    try {
+      await refreshAccessToken(config.sentAccessToken ?? null);
+    } catch (refreshError) {
+      // 네트워크 오류처럼 일시적인 실패로는 로그아웃시키지 않는다
+      if (refreshError instanceof LoginExpiredError) {
+        moveToLogin();
+      }
+      return Promise.reject(error);
+    }
+
+    config.isRetried = true;
+    return api(config);
   }
 );
 

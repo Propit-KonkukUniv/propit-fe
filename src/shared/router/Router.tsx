@@ -7,6 +7,7 @@ import Daily from '../../pages/daily/Daily';
 import Statistics from '../../pages/statistics/Statistics';
 import Write from '../../pages/write/Write';
 import History from '../../pages/history/History';
+import { RequireLogin, RequireLogout } from './AuthRoutes';
 
 const router = createBrowserRouter([
   {
@@ -14,36 +15,46 @@ const router = createBrowserRouter([
     element: <Navigate to="/login" replace />,
   },
   {
-    path: '/login',
-    element: <Login />,
-  },
-  {
-    path: '/signup',
-    element: <Signup />,
-  },
-  {
-    path: '/home',
-    element: <Home />,
-  },
-  {
     path: '/test',
     element: <Test />,
   },
   {
-    path: '/daily',
-    element: <Daily />,
+    element: <RequireLogout />,
+    children: [
+      {
+        path: '/login',
+        element: <Login />,
+      },
+      {
+        path: '/signup',
+        element: <Signup />,
+      },
+    ],
   },
   {
-    path: '/statistics',
-    element: <Statistics />,
-  },
-  {
-    path: '/write',
-    element: <Write />,
-  },
-  {
-    path: '/history',
-    element: <History />,
+    element: <RequireLogin />,
+    children: [
+      {
+        path: '/home',
+        element: <Home />,
+      },
+      {
+        path: '/daily',
+        element: <Daily />,
+      },
+      {
+        path: '/statistics',
+        element: <Statistics />,
+      },
+      {
+        path: '/write',
+        element: <Write />,
+      },
+      {
+        path: '/history',
+        element: <History />,
+      },
+    ],
   },
 ]);
 
