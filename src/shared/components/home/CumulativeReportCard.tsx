@@ -8,11 +8,12 @@ export interface CumulativeStatItem {
 }
 
 interface CumulativeReportCardProps {
-  items: [CumulativeStatItem, CumulativeStatItem, CumulativeStatItem, CumulativeStatItem];
+  items: CumulativeStatItem[];
+  emptyMessage: string; // items가 비어 있을 때 보여줄 문구
   onMore: () => void;
 }
 
-const CumulativeReportCard = ({ items, onMore }: CumulativeReportCardProps) => {
+const CumulativeReportCard = ({ items, emptyMessage, onMore }: CumulativeReportCardProps) => {
   return (
     <div className="p-5">
       <div className="mb-4 flex items-center justify-between">
@@ -24,6 +25,12 @@ const CumulativeReportCard = ({ items, onMore }: CumulativeReportCardProps) => {
           <img src={arrowRightIcon} alt="" className="h-5 w-5" aria-hidden="true" />
         </button>
       </div>
+
+      {items.length === 0 && (
+        <p className="rounded-lg bg-[#F9FAFB] p-4 text-center text-[13px] text-gray-500">
+          {emptyMessage}
+        </p>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         {items.map((item) => {
