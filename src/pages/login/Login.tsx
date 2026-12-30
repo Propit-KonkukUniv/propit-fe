@@ -31,13 +31,11 @@ export default function Login() {
     e.preventDefault();
 
     try {
-      const data = await userLoginApi({ email, password });
-      console.log('로그인 성공:', data);
+      await userLoginApi({ email, password });
 
       // TODO: accessToken 저장/전역 상태 연동 필요 시 여기서 처리
       navigate('/home');
     } catch (err) {
-      console.error('로그인 실패:', err);
       if (axios.isAxiosError(err)) {
         const message =
           (err.response?.data as { message?: string } | undefined)?.message ??

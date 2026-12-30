@@ -81,21 +81,6 @@ export const analyzeOcr = async (file: File): Promise<OcrResponse> => {
 // 매매 기록 생성
 export const createTradeLog = async (body: TradeLogRequest): Promise<BaseResponse> => {
   const response = await api.post('/tradelogs', body);
-
-  const accessToken = localStorage.getItem('accessToken');
-  const requestHeaders = {
-    'Content-Type': 'application/json',
-    Authorization: accessToken ? `Bearer ${accessToken}` : 'NO_ACCESS_TOKEN',
-  };
-
-  console.log('[createTradeLog] request', {
-    url: '/tradelogs',
-    method: 'POST',
-    accessToken,
-    headers: requestHeaders,
-    body,
-  });
-
   return response.data;
 };
 
